@@ -8,6 +8,10 @@
 
 const nodemailer = require('nodemailer');
 
+function timeoutOrDefault(value, fallback) {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
 export class SMTPAdapter {
   constructor(options) {
     if (!options || !options.host || !options.port || !options.auth) {
@@ -17,6 +21,10 @@ export class SMTPAdapter {
       host: options.host,
       port: options.port,
       secure: options.secure !== false,
+      dnsTimeout: timeoutOrDefault(options.dnsTimeout, 1000),
+      connectionTimeout: timeoutOrDefault(options.connectionTimeout, 15000),
+      greetingTimeout: timeoutOrDefault(options.greetingTimeout, 15000),
+      socketTimeout: timeoutOrDefault(options.socketTimeout, 30000),
       auth: {
         user: options.auth.user,
         pass: options.auth.pass,
