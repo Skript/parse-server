@@ -9,7 +9,7 @@
 const nodemailer = require('nodemailer');
 
 function timeoutOrDefault(value, fallback) {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback;
+  return Number.isInteger(value) && value > 0 && value <= 0x7fffffff ? value : fallback;
 }
 
 export class SMTPAdapter {
@@ -21,6 +21,8 @@ export class SMTPAdapter {
       host: options.host,
       port: options.port,
       secure: options.secure !== false,
+      // При 4 попытках c-ares с удвоением таймаута (1 + 2 + 4 + 8 с) ожидание DNS
+      // занимает около 15 с, что меньше страховочного таймаута outbox (45 с).
       dnsTimeout: timeoutOrDefault(options.dnsTimeout, 1000),
       connectionTimeout: timeoutOrDefault(options.connectionTimeout, 15000),
       greetingTimeout: timeoutOrDefault(options.greetingTimeout, 15000),

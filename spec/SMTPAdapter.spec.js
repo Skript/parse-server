@@ -41,14 +41,22 @@ describe('SMTPAdapter', () => {
       });
     });
 
-    it('forwards positive finite timeouts', () => {
+    it('forwards positive integer timeouts', () => {
       new SMTPAdapter({ ...options, ...timeouts, secure: false });
       expect(nodemailer.createTransport).toHaveBeenCalledWith(
         jasmine.objectContaining({ ...timeouts, secure: false })
       );
     });
 
-    [0, -5, NaN, 'abc', '100', null, Infinity].forEach(value => {
+    it('accepts the maximum signed 32-bit timeout', () => {
+      const max = 0x7fffffff;
+      Object.keys(defaults).forEach(key => {
+        new SMTPAdapter({ ...options, [key]: max });
+        expect(nodemailer.createTransport.calls.mostRecent().args[0][key]).toBe(max);
+      });
+    });
+
+    [0, -5, NaN, 'abc', '100', null, Infinity, 1500.5, 3e9, 0x80000000].forEach(value => {
       it(`falls back independently for invalid timeouts (${value})`, () => {
         Object.keys(defaults).forEach(key => {
           new SMTPAdapter({ ...options, ...timeouts, [key]: value });
